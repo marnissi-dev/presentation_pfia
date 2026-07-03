@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation : Architecture ROS pour la Saisie Robotique</title>
+    <!-- Tailwind CSS pour un design fluide et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pour des icônes scientifiques/techniques précises -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontSize: {
+                        'xs': '1rem',      // 16px
+                        'sm': '1.125rem',  // 18px
+                        'base': '1.25rem', // 20px
+                        'lg': '1.5rem',    // 24px
+                        'xl': '1.75rem',   // 28px
+                        '2xl': '2rem',     // 32px
+                        '3xl': '2.5rem',   // 40px
+                        '4xl': '3rem',     // 48px
+                        '5xl': '4rem',     // 64px
+                        '6xl': '5rem',     // 80px
+                        '7xl': '6rem',     // 96px
+                    },
+                    colors: {
+                        cyber: {
+                            bg: 'var(--cyber-bg)',
+                            panel: 'var(--cyber-panel)',
+                            accent: 'var(--cyber-accent)',
+                            accentMuted: 'var(--cyber-accent-muted)',
+                            orange: 'var(--cyber-orange)',
+                            green: 'var(--cyber-green)',
+                            border: 'var(--cyber-border)',
+                            text: 'var(--cyber-text)',
+                            dim: 'var(--cyber-dim)'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --cyber-bg: #060913;
+            --cyber-panel: #0e1424;
+            --cyber-accent: #00f2ff;
+            --cyber-accent-muted: #005c66;
+            --cyber-orange: #ff8800;
+            --cyber-green: #39ff14;
+            --cyber-border: #1a263d;
+            --cyber-text: #e2e8f0;
+            --cyber-dim: #94a3b8;
+        }
+
+        .light {
+            --cyber-bg: #f8fafc;
+            --cyber-panel: #ffffff;
+            --cyber-accent: #0284c7;
+            --cyber-accent-muted: #e0f2fe;
+            --cyber-orange: #ea580c;
+            --cyber-green: #16a34a;
+            --cyber-border: #cbd5e1;
+            --cyber-text: #0f172a;
+            --cyber-dim: #475569;
+        }
+
+        body {
+            background-color: var(--cyber-bg);
+            color: var(--cyber-text);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Effet scanline rétro-futuriste très subtil */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.04));
+            z-index: 99;
+            opacity: 0.15;
+            pointer-events: none;
+            background-size: 100% 4px, 6px 100%;
+        }
+
+        /* Gestion de la traduction */
+        html.lang-en .lang-fr {
+            display: none !important;
+        }
+
+        html.lang-fr .lang-en {
+            display: none !important;
+        }
+
+        /* Transitions de slides */
+        .slide-container {
+            perspective: 1200px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateZ(-50px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateZ(0);
+        }
+
+        /* Animations d'éléments technologiques */
+        @keyframes pulse-cyan {
+
+            0%,
+            100% {
+                border-color: rgba(0, 242, 255, 0.4);
+                box-shadow: 0 0 10px rgba(0, 242, 255, 0.1);
+            }
+
+            50% {
+                border-color: #00f2ff;
+                box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+            }
+        }
+
+        .glowing-panel {
+            animation: pulse-cyan 4s infinite;
+        }
+
+        @keyframes laser-scan {
+            0% {
+                top: 0%;
+            }
+
+            50% {
+                top: 100%;
+            }
+
+            100% {
+                top: 0%;
+            }
+        }
+
+        .laser-line {
+            animation: laser-scan 3s linear infinite;
+        }
+
+        /* Ligne de connexion animée pour le flux */
+        @keyframes flow-line {
+            0% {
+                stroke-dashoffset: 100;
+            }
+
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .anim-flow {
+            stroke-dasharray: 8 4;
+            animation: flow-line 2s linear infinite;
+        }
+
+        /* Pulsation d'activité séquentielle */
+        @keyframes active-step {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+                filter: brightness(1.2);
+                box-shadow: 0 0 15px var(--cyber-accent);
+            }
+        }
+
+        .step-active {
+            animation: active-step 3s infinite ease-in-out;
+        }
+
+        /* Custom scrollbar pour les notes */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--cyber-panel);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--cyber-border);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="h-screen w-screen flex flex-col justify-between p-4 md:p-6 select-none">
+
+    <header class="w-full flex items-center justify-between border-b border-cyber-border pb-4 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-3 h-3 rounded-full bg-cyber-accent animate-ping"></div>
+            <span class="font-mono text-xs text-cyber-accent uppercase tracking-widest">
+                <span class="lang-fr">ROS // DEPLOYMENT FRANKA EMIKA // PFIA 2026</span>
+                <span class="lang-en">ROS // FRANKA EMIKA DEPLOYMENT // PFIA 2026</span>
+            </span>
+        </div>
+
+        <div class="flex-1 max-w-xl mx-6 hidden md:block">
+            <div class="flex justify-between text-[12px] font-mono text-cyber-dim mb-1">
+                <span>
+                    <span class="lang-fr">AVANCEMENT DE LA PRÉSENTATION</span>
+                    <span class="lang-en">PRESENTATION PROGRESS</span>
+                </span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-cyber-border rounded-full overflow-hidden">
+                <div id="progress-bar"
+                    class="h-full bg-gradient-to-r from-cyan-500 to-cyber-accent transition-all duration-500"
+                    style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <!-- Bouton Langue -->
+            <button onclick="toggleLanguage()"
+                class="bg-cyber-panel hover:bg-cyber-border border border-cyber-border text-cyber-text px-3 py-1 rounded text-xs font-mono transition-all font-bold">
+                <i class="fa-solid fa-language mr-1"></i> <span id="lang-btn-text">EN</span>
+            </button>
+
+            <!-- Bouton Thème -->
+            <button onclick="toggleTheme()"
+                class="bg-cyber-panel hover:bg-cyber-border border border-cyber-border text-cyber-text px-3 py-1 rounded text-xs font-mono transition-all">
+                <span class="dark:hidden"><i class="fa-solid fa-moon mr-1"></i> Mode Sombre</span>
+                <span class="hidden dark:inline"><i class="fa-solid fa-sun mr-1"></i> Mode Clair</span>
+            </button>
+
+            <!-- Chrono -->
+            <div
+                class="bg-cyber-panel border border-cyber-border px-3 py-1 rounded flex items-center space-x-2 font-mono text-sm">
+                <i class="fa-regular fa-clock text-cyber-accent"></i>
+                <span id="time-spent" class="text-cyber-text">00:00</span>
+                <span class="text-cyber-dim">/ 10:00</span>
+            </div>
+            <button onclick="toggleNotes()"
+                class="bg-cyber-accentMuted hover:bg-cyber-accent text-cyber-text px-3 py-1 rounded text-xs font-mono transition-all">
+                <i class="fa-solid fa-file-invoice mr-1"></i> <span id="notes-btn-text">NOTES [N]</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 relative slide-container my-4 w-full">
+
+        <!-- ================= SLIDE 1: TITRE ================= -->
+        <div class="slide active flex flex-col justify-center h-full" data-title="Titre" data-title-en="Title"
+            data-duration="30">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,242,255,0.05)_0%,rgba(0,0,0,0)_70%)] pointer-events-none">
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full px-4 z-10">
+
+                <!-- Left: Title, Authors, and Details (7/12) -->
+                <div class="lg:col-span-7 space-y-6 text-left">
+                    <div
+                        class="inline-flex items-center space-x-2 bg-cyber-accent/10 border border-cyber-accent/30 text-cyber-accent px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest">
+                        <i class="fa-solid fa-robot animate-bounce"></i>
+                        <span class="lang-fr">ARCHITECTURE MODULAIRE ROS</span>
+                        <span class="lang-en">MODULAR ROS ARCHITECTURE</span>
+                    </div>
+
+                    <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-cyber-text leading-tight">
+                        <span class="lang-fr">Architecture ROS pour le déploiement de <span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-accent to-blue-400">saisies
+                                diverses</span></span>
+                        <span class="lang-en">ROS Architecture for the Deployment of <span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-accent to-blue-400">Diverse
+                                Grasps</span></span>
+                    </h1>
+
+                    <!-- Authors -->
+                    <div class="space-y-2 mt-4">
+                        <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm md:text-base font-semibold text-cyber-text">
+                            <span>Alessandro Tarsi</span>
+                            <span class="text-cyber-accent">•</span>
+                            <span>Mohamed Amine Mornissi</span>
+                            <span class="text-cyber-accent">•</span>
+                            <span>Émiland Garrabé</span>
+                            <span class="text-cyber-accent">•</span>
+                            <span>Mahdi Khormashahi</span>
+                            <span class="text-cyber-accent">•</span>
+                            <span>Stéphane Doncieux</span>
+                        </div>
+                        <div class="text-xs md:text-sm font-mono text-cyber-dim flex items-center space-x-2">
+                            <i class="fa-solid fa-building-columns text-cyber-accent/70"></i>
+                            <span>ISIR, Sorbonne Université, Paris</span>
+                            <span class="text-cyber-accent font-bold">|</span>
+                            <i class="fa-solid fa-calendar-days text-cyber-accent/70"></i>
+                            <span>PFIA 2026</span>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline tags -->
+                    <div
+                        class="p-3 bg-cyber-panel/40 border border-cyber-border/80 rounded-xl relative overflow-hidden">
+                        <div class="grid grid-cols-3 gap-2 text-center font-mono">
+                            <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
+                                <span class="text-[10px] text-cyber-dim block">SIMULATION</span>
+                                <span class="text-[11px] text-cyber-accent font-bold">QDGrasp</span>
+                            </div>
+                            <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
+                                <span class="text-[10px] text-cyber-dim block">PERCEPTION</span>
+                                <span class="text-[11px] text-cyber-accent font-bold">SAM-6D</span>
+                            </div>
+                            <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
+                                <span class="text-[10px] text-cyber-dim block">EXECUTION</span>
+                                <span class="text-[11px] text-cyber-accent font-bold">Franka Emika</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: GIF image (5/12) -->
+                <div
+                    class="lg:col-span-5 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between h-[24rem] relative overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,242,255,0.08),transparent)] pointer-events-none">
+                    </div>
+                    <div
+                        class="font-mono text-[10px] text-cyber-dim border-b border-cyber-border pb-1.5 flex justify-between">
+                        <span>SYSTEM DEMONSTRATION</span>
+                        <span class="text-cyber-green animate-pulse"><i class="fa-solid fa-circle"></i> RUNNING</span>
+                    </div>
+
+                    <div class="flex-1 flex items-center justify-center relative py-2 overflow-hidden">
+                        <img src="qd_grasp_franka_mug_scs_crop.gif"
+                            class="w-full h-full object-contain rounded-lg border border-cyber-border/50"
+                            alt="Exécution réelle du robot sur une tasse">
+                    </div>
+
+                    <div class="bg-cyber-bg p-2 rounded border border-cyber-border text-[11px] font-mono text-center">
+                        <span class="text-cyber-accent">
+                            <span class="lang-fr">Bras Franka effectuant une prise robuste</span>
+                            <span class="lang-en">Franka performing robust grasp</span>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 3: PROBLÉMATIQUE ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Problématique"
+            data-title-en="Problem Statement" data-duration="60">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full px-4">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="flex items-center space-x-2">
+                        <span
+                            class="font-mono text-xs text-cyber-orange bg-cyber-orange/10 px-2.5 py-1 rounded border border-cyber-orange/20">
+                            <span class="lang-fr">DÉFIS EN CONDITIONS RÉELLES</span>
+                            <span class="lang-en">REAL-WORLD CHALLENGES</span>
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
+                            <span class="lang-fr">Problématique : rendre la saisie robuste</span>
+                            <span class="lang-en">Problem Statement: Robust Grasping</span>
+                        </h2>
+                    </div>
+
+                    <p class="text-cyber-dim text-sm md:text-base leading-relaxed">
+                        <span class="lang-fr">Avoir de bonnes prises en simulation ne suffit pas. En conditions réelles,
+                            de multiples verrous apparaissent simultanément :</span>
+                        <span class="lang-en">Generating grasp candidates in simulation is not enough. Under real-world
+                            conditions, multiple obstacles appear:</span>
+                    </p>
+
+                    <div class="space-y-3">
+                        <div
+                            class="flex items-start space-x-3 p-3 bg-cyber-panel rounded-lg border-l-4 border-cyber-orange">
+                            <span class="text-cyber-orange font-mono font-bold text-sm mt-0.5">01</span>
+                            <div>
+                                <h4 class="font-bold text-sm text-cyber-text">
+                                    <span class="lang-fr">Percevoir correctement l'objet</span>
+                                    <span class="lang-en">Accurately Perceiving the Object</span>
+                                </h4>
+                                <p class="text-xs text-cyber-dim">
+                                    <span class="lang-fr">Bruit de capteur, occlusions partielles dans la scène
+                                        réelle.</span>
+                                    <span class="lang-en">Sensor noise, clutter, and partial occlusions in the
+                                        scene.</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-start space-x-3 p-3 bg-cyber-panel rounded-lg border-l-4 border-cyber-orange">
+                            <span class="text-cyber-orange font-mono font-bold text-sm mt-0.5">02</span>
+                            <div>
+                                <h4 class="font-bold text-sm text-cyber-text">
+                                    <span class="lang-fr">Estimer sa pose 6D</span>
+                                    <span class="lang-en">Estimating 6D Object Pose</span>
+                                </h4>
+                                <p class="text-xs text-cyber-dim">
+                                    <span class="lang-fr">Calculer précisément la translation et la rotation par rapport
+                                        à la caméra.</span>
+                                    <span class="lang-en">Precisely calculate rotation and translation relative to the
+                                        camera.</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-start space-x-3 p-3 bg-cyber-panel rounded-lg border-l-4 border-cyber-orange">
+                            <span class="text-cyber-orange font-mono font-bold text-sm mt-0.5">03</span>
+                            <div>
+                                <h4 class="font-bold text-sm text-cyber-text">
+                                    <span class="lang-fr">Choisir une prise adaptée &amp; Planifier</span>
+                                    <span class="lang-en">Choosing Grasps &amp; Motion Planning</span>
+                                </h4>
+                                <p class="text-xs text-cyber-dim">
+                                    <span class="lang-fr">Trajectoires sans collision (table, obstacles) cinématiquement
+                                        faisables.</span>
+                                    <span class="lang-en">Collision-free trajectories (table, environment) that are
+                                        kinematically feasible.</span>
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Diagramme de la problématique (Alignement Spatial) -->
+                <div
+                    class="lg:col-span-5 bg-cyber-panel p-6 rounded-2xl border border-cyber-border flex flex-col justify-between h-[24rem] relative overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,136,0,0.08),transparent)] pointer-events-none">
+                    </div>
+                    <div
+                        class="font-mono text-[12px] text-cyber-dim border-b border-cyber-border pb-2 flex justify-between">
+                        <span>SPATIAL ALIGNMENT CHALLENGE</span>
+                        <span class="text-cyber-orange animate-pulse"><i class="fa-solid fa-triangle-exclamation"></i>
+                            UNALIGNED FRAMES</span>
+                    </div>
+
+                    <div class="flex-1 flex items-center justify-center relative py-4">
+                        <svg class="w-full h-full max-h-[200px]" viewBox="0 0 200 120" fill="none">
+                            <rect x="10" y="10" width="80" height="100" rx="4" fill="#080e1a" stroke="#1d2d44"
+                                stroke-dasharray="2 2" />
+                            <text x="50" y="25" fill="#8892b0" font-size="6" font-family="monospace"
+                                text-anchor="middle">REPÈRE OBJET (SIM)</text>
+                            <circle cx="50" cy="70" r="10" fill="#00f2ff" fill-opacity="0.2" stroke="#00f2ff" />
+                            <path d="M50 55 L50 85 M35 70 L65 70" stroke="#00f2ff" stroke-width="0.5"
+                                stroke-dasharray="1" />
+
+                            <!-- Liaison technologique avec point d'interrogation -->
+                            <line x1="95" y1="60" x2="125" y2="60" stroke="#ff8800" stroke-width="1.5"
+                                stroke-dasharray="3 3" />
+                            <circle cx="110" cy="60" r="3" fill="#ff8800" class="animate-ping" />
+                            <text x="110" y="52" fill="#ff8800" font-size="9" font-family="monospace"
+                                text-anchor="middle" class="font-bold animate-pulse">?</text>
+
+                            <rect x="130" y="10" width="80" height="100" rx="4" fill="#080e1a" stroke="#ff8800"
+                                stroke-opacity="0.5" stroke-width="1.5" />
+                            <text x="170" y="25" fill="#ff8800" font-size="6" font-family="monospace"
+                                text-anchor="middle">ESPACE ROBOT (RÉEL)</text>
+                            <circle cx="175" cy="85" r="12" fill="#ff8800" fill-opacity="0.1" stroke="#ff8800"
+                                stroke-dasharray="2" />
+                            <circle cx="175" cy="85" r="2" fill="#ff8800" />
+                        </svg>
+                    </div>
+
+                    <div class="bg-cyber-bg p-2.5 rounded border border-cyber-border text-[13px] font-mono text-center">
+                        <span class="text-cyber-orange">
+                            <span class="lang-fr">Toute la difficulté est d'intégrer ces étapes dans une chaîne
+                                cohérente et fiable.</span>
+                            <span class="lang-en">The main challenge lies in integrating these stages into a reliable
+                                pipeline.</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 4: CONTRIBUTION ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Contribution" data-title-en="Contribution"
+            data-duration="60">
+            <div class="max-w-7xl mx-auto w-full px-4 space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="font-mono text-xs text-cyber-accent uppercase tracking-widest">
+                        <span class="lang-fr">VUE GLOBALE DU PROJET</span>
+                        <span class="lang-en">PROJECT SYSTEM OVERVIEW</span>
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-cyber-text">
+                        <span class="lang-fr">Une architecture ROS modulaire connectée</span>
+                        <span class="lang-en">An Interconnected Modular ROS Architecture</span>
+                    </h2>
+                </div>
+
+                <p class="text-center text-cyber-dim text-sm max-w-3xl mx-auto">
+                    <span class="lang-fr">Nous proposons une <strong>chaîne ROS complète</strong> pour passer de prises
+                        générées hors-ligne à une exécution réelle sur robot.</span>
+                    <span class="lang-en">The main contribution is a <strong>complete integration pipeline</strong> that
+                        acts as a robust bridge from offline generated databases to physical trial runs.</span>
+                </p>
+
+                <!-- Éléments de l'architecture ROS (Grid de 6 cartes) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 pt-2">
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-accent p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-cyan-950/60 text-cyber-accent flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-cyber-accent uppercase tracking-wider block mb-1">01
+                                / GEN</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Génération</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Prises diverses générées hors-ligne via QDGrasp.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-accent p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-blue-950/60 text-blue-300 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-blue-300 uppercase tracking-wider block mb-1">02 /
+                                PERC</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Perception</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Acquisition d'images et nuages de points RGB-D.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-accent p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-indigo-950/60 text-indigo-300 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-location-crosshairs"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-indigo-300 uppercase tracking-wider block mb-1">03 /
+                                POSE</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Estimation 6D</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Localisation zero-shot de l'objet via SAM-6D.</p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-accent p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-purple-950/60 text-purple-300 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-arrows-spin"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-purple-300 uppercase tracking-wider block mb-1">04 /
+                                TRANS</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Transformation</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Projection des grasps dans le repère du robot.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-accent p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-amber-950/60 text-amber-300 flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-compass-drafting"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-amber-300 uppercase tracking-wider block mb-1">05 /
+                                PLAN</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Planification</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Génération de trajectoires sans collision
+                                (MoveIt).</p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-panel border border-cyber-border hover:border-cyber-green p-4 rounded-xl transition-all flex flex-col justify-between h-64 text-center">
+                        <div class="flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-green-950/60 text-cyber-green flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                            <span class="font-mono text-[10px] text-cyber-green uppercase tracking-wider block mb-1">06
+                                / EXEC</span>
+                            <h3 class="font-bold text-xs text-cyber-text">Exécution</h3>
+                            <p class="text-[11px] text-cyber-dim mt-2">Saisie physique sur le robot réel Franka Emika.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 5: GÉNÉRATION DES PRISES HORS-LIGNE ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Génération hors-ligne"
+            data-title-en="Offline Grasp Generation" data-duration="60">
+            <div class="max-w-7xl mx-auto w-full px-4 space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="font-mono text-xs text-cyber-accent uppercase tracking-widest">
+                        <span class="lang-fr">QDGrasp-6dof</span>
+                        <span class="lang-en">QDGrasp-6dof Pipeline</span>
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
+                        <span class="lang-fr">Génération des prises hors-ligne</span>
+                        <span class="lang-en">Offline Grasp Generation</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <div class="lg:col-span-6 space-y-4 flex flex-col justify-center text-left">
+                        <p class="text-cyber-dim text-xs md:text-sm leading-relaxed">
+                            <span class="lang-fr">La première étape est réalisée de manière <strong>hors-ligne
+                                    (offline)</strong> à partir d'un modèle CAO :</span>
+                            <span class="lang-en">The first step is executed <strong>offline</strong> using the CAD
+                                model of the object:</span>
+                        </p>
+
+                        <div class="space-y-2">
+                            <div
+                                class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2 text-xs">
+                                <i class="fa-solid fa-cube text-cyber-accent mt-0.5"></i>
+                                <div>
+                                    <strong class="text-cyber-text text-white">Entrée &amp; Sortie</strong>
+                                    <p class="text-[11px] text-cyber-dim">Entrée : maillage 3D de l’objet. Sortie :
+                                        ensemble de prises 6D associées à un score de robustesse.</p>
+                                </div>
+                            </div>
+                            <div
+                                class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2 text-xs">
+                                <i class="fa-solid fa-shuffle text-cyber-accent mt-0.5"></i>
+                                <div>
+                                    <strong class="text-cyber-text text-white">Objectif : Diversité des prises</strong>
+                                    <p class="text-[11px] text-cyber-dim">Générer un ensemble varié de saisies au lieu
+                                        d'une unique prise optimale locale.</p>
+                                </div>
+                            </div>
+                            <div
+                                class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2 text-xs">
+                                <i class="fa-regular fa-file-code text-cyber-accent mt-0.5"></i>
+                                <div>
+                                    <strong class="text-cyber-text text-white">Fichier YAML</strong>
+                                    <p class="text-[11px] text-cyber-dim">L'archive de prises calculées est sauvegardée
+                                        dans un fichier de configuration YAML portable.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gifs de QDGrasp -->
+                    <div
+                        class="lg:col-span-6 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between min-h-[24rem]">
+                        <div
+                            class="font-mono text-[12px] text-cyber-dim uppercase border-b border-cyber-border pb-2 mb-3 flex justify-between">
+                            <span>QDGrasp Output Archives</span>
+                            <span class="text-cyber-accent"><i class="fa-solid fa-chart-line"></i> SAMPLING &amp;
+                                ARCHIVES</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 flex-1">
+                            <div
+                                class="bg-cyber-bg rounded-lg border border-cyber-border/50 overflow-hidden flex flex-col justify-between p-2">
+                                <div class="relative w-full h-56 flex items-center justify-center overflow-hidden">
+                                    <img src="heatmap-.gif" class="max-w-full max-h-full object-contain"
+                                        alt="Heatmap sampling" loop autoplay>
+                                </div>
+                                <div class="text-center mt-2 border-t border-cyber-border/40 pt-1">
+                                    <span class="text-cyber-accent font-mono text-[11px] font-bold block">Heatmap
+                                        d'approche</span>
+                                    <span class="text-[9px] text-cyber-dim">Densité d'approche robot</span>
+                                </div>
+                            </div>
+                            <div
+                                class="bg-cyber-bg rounded-lg border border-cyber-border/50 overflow-hidden flex flex-col justify-between p-2">
+                                <div class="relative w-full h-56 flex items-center justify-center overflow-hidden">
+                                    <img src="multi_grasp-.gif" class="max-w-full max-h-full object-contain"
+                                        alt="Multi-grasp diversity" loop autoplay>
+                                </div>
+                                <div class="text-center mt-2 border-t border-cyber-border/40 pt-1">
+                                    <span class="text-cyber-accent font-mono text-[11px] font-bold block">Archive de
+                                        saisies</span>
+                                    <span class="text-[9px] text-cyber-dim">Prises diverses générées</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 6: PERCEPTION ET ESTIMATION DE POSE ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Perception et pose"
+            data-title-en="Perception and Pose" data-duration="75">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full px-4">
+                <div class="lg:col-span-6 space-y-5 text-left">
+                    <div class="flex items-center space-x-2">
+                        <span
+                            class="font-mono text-xs text-cyber-accent bg-cyber-accent/10 px-2.5 py-1 rounded border border-cyber-accent/20">SAM-6D
+                            PIPELINE</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
+                            <span class="lang-fr">Perception et estimation de pose</span>
+                            <span class="lang-en">Perception and Pose Estimation</span>
+                        </h2>
+                    </div>
+
+                    <p class="text-cyber-dim text-xs md:text-sm leading-relaxed">
+                        <span class="lang-fr">Localisation en conditions réelles de l’objet cible :</span>
+                        <span class="lang-en">Physical object localization during workspace operations:</span>
+                    </p>
+
+                    <div class="space-y-2">
+                        <div class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2">
+                            <i class="fa-solid fa-video text-cyber-accent mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-xs text-cyber-text uppercase tracking-wider">Acquisition RGBD
+                                    et Nuage de points</h4>
+                                <p class="text-[11px] text-cyber-dim">Acquisition en temps réel via une caméra Intel
+                                    RealSense embarquée sur l'effecteur.</p>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2">
+                            <i class="fa-solid fa-expand text-cyber-accent mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-xs text-cyber-text uppercase tracking-wider">Instance
+                                    Segmentation Model (ISM)</h4>
+                                <p class="text-[11px] text-cyber-dim">Segmentation zero-shot de l'objet d'intérêt dans
+                                    l'image de la caméra.</p>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-cyber-panel rounded border border-cyber-border flex items-start space-x-2">
+                            <i class="fa-solid fa-bezier-curve text-cyber-accent mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-xs text-cyber-text uppercase tracking-wider">Pose Estimation
+                                    Model (PEM)</h4>
+                                <p class="text-[11px] text-cyber-dim">Estimation fine de la pose 6D en recalant
+                                    l'observation 3D avec le modèle CAO.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="p-2 bg-cyber-bg border border-cyber-border rounded font-mono text-[10px] text-cyber-dim">
+                        <span class="text-cyber-accent font-bold"><i class="fa-solid fa-circle-info"></i> Symétrie
+                            :</span> Fusion multi-vues et robustesse accrue face aux symétries géométriques.
+                    </div>
+                </div>
+
+                <div
+                    class="lg:col-span-6 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between min-h-[22rem]">
+                    <div
+                        class="font-mono text-[12px] text-cyber-dim border-b border-cyber-border pb-2 mb-3 flex justify-between">
+                        <span>SAM-6D Pose Estimation Loop</span>
+                        <span class="text-cyber-accent font-bold"><i class="fa-solid fa-crosshairs"></i> ACTIVE
+                            VIEW</span>
+                    </div>
+
+                    <!-- Grid d'images de perception -->
+                    <div class="grid grid-cols-12 gap-2 flex-1">
+                        <!-- Grande image principale (GIF) -->
+                        <div
+                            class="col-span-7 bg-cyber-bg rounded-lg border border-cyber-border/40 overflow-hidden flex items-center justify-center p-1">
+                            <img src="sam6d_loop.gif" class="w-full h-full object-contain rounded"
+                                alt="SAM-6D Pipeline Execution">
+                        </div>
+                        <!-- Miniatures empilées -->
+                        <div class="col-span-5 flex flex-col justify-between space-y-1.5">
+                            <div
+                                class="bg-cyber-bg rounded border border-cyber-border/40 p-1 flex-1 flex flex-col justify-between items-center text-[8px] font-mono">
+                                <div class="w-full h-12 overflow-hidden flex items-center justify-center">
+                                    <img src="vis_ism.png" class="max-w-full max-h-full object-contain"
+                                        alt="ISM segmentation">
+                                </div>
+                                <span class="text-cyber-accent font-bold text-center block mt-1">Segmentation ISM</span>
+                            </div>
+                            <div
+                                class="bg-cyber-bg rounded border border-cyber-border/40 p-1 flex-1 flex flex-col justify-between items-center text-[8px] font-mono">
+                                <div class="w-full h-12 overflow-hidden flex items-center justify-center">
+                                    <img src="vis_pem.png" class="max-w-full max-h-full object-contain"
+                                        alt="PEM Pose Estimation">
+                                </div>
+                                <span class="text-cyber-accent font-bold text-center block mt-1">Pose PEM</span>
+                            </div>
+                            <div
+                                class="bg-cyber-bg rounded border border-cyber-border/40 p-1 flex-1 flex flex-col justify-between items-center text-[8px] font-mono">
+                                <div class="w-full h-12 overflow-hidden flex items-center justify-center">
+                                    <img src="image_proces.png" class="max-w-full max-h-full object-contain"
+                                        alt="Image processing pipeline">
+                                </div>
+                                <span class="text-cyber-accent font-bold text-center block mt-1">Traitement Image</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 7: TRANSFORMATION ET SÉLECTION DES PRISES ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Transformation et sélection"
+            data-title-en="Transformation and Selection" data-duration="75">
+            <div class="max-w-7xl mx-auto w-full px-4 space-y-4">
+                <div class="text-center space-y-1">
+                    <span class="font-mono text-xs text-cyber-accent uppercase tracking-widest">
+                        <span class="lang-fr">Compositions de matrices</span>
+                        <span class="lang-en">Matrix composition</span>
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-cyber-text">
+                        <span class="lang-fr">Transformation et sélection des prises</span>
+                        <span class="lang-en">Grasp Transformation &amp; Selection</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+                    <div class="md:col-span-6 space-y-3 flex flex-col justify-center text-left">
+                        <p class="text-cyber-dim text-xs md:text-sm leading-relaxed">
+                            <span class="lang-fr">Projection des saisies candidates de l'objet dans le repère de la base
+                                du robot :</span>
+                            <span class="lang-en">Transforming grasp coordinates into the robot base frame:</span>
+                        </p>
+
+                        <!-- Formule de transformation mathématique -->
+                        <div class="bg-cyber-panel p-3 rounded border border-cyber-border font-mono text-xs space-y-2">
+                            <span class="text-cyber-accent font-bold">TRANSFORMATION DES REPÈRES :</span>
+                            <div class="grid grid-cols-3 gap-2 text-[10px] text-cyber-dim">
+                                <div><strong class="text-cyber-text text-white">TF
+                                        Robot-Caméra</strong><br>T_robot_camera<br>Calibration main-à-l'œil</div>
+                                <div class="border-l border-cyber-border pl-2"><strong
+                                        class="text-cyber-text text-white">SAM-6D</strong><br>T_camera_object<br>Pose de
+                                    l'objet calculée</div>
+                                <div class="border-l border-cyber-border pl-2"><strong
+                                        class="text-cyber-text text-white">QDGrasp</strong><br>T_object_grasp<br>Prise
+                                    locale de l'archive</div>
+                            </div>
+                            <div class="border-t border-cyber-border/40 pt-2 text-center">
+                                <code
+                                    class="text-cyber-accent text-xs font-bold bg-cyber-bg px-2 py-1 rounded">T_robot_grasp = T_robot_camera &times; T_camera_object &times; T_object_grasp</code>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2 text-xs">
+                            <div class="p-2.5 bg-cyber-panel rounded border border-cyber-border">
+                                <span class="font-mono text-cyber-accent font-bold text-xs">Classement et tri</span>
+                                <p class="text-[11px] text-cyber-dim mt-0.5">Tri selon le score de robustesse original
+                                    et l'accessibilité cinématique.</p>
+                            </div>
+                            <div class="p-2.5 bg-cyber-panel rounded border border-cyber-border">
+                                <span class="font-mono text-cyber-accent font-bold text-xs">Élimination des poses non
+                                    atteignables</span>
+                                <p class="text-[11px] text-cyber-dim mt-0.5">Les saisies provoquant des collisions ou
+                                    des singularités articulaires sont filtrées.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image projection des grasps -->
+                    <div
+                        class="md:col-span-6 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between">
+                        <div
+                            class="font-mono text-[12px] text-cyber-dim uppercase border-b border-cyber-border pb-2 mb-3 flex justify-between">
+                            <span>Projection Spatiale RViz</span>
+                            <span class="text-cyber-accent"><i class="fa-solid fa-cube"></i> Repère Robot</span>
+                        </div>
+                        <div
+                            class="flex-1 min-h-[14rem] w-full relative bg-cyber-bg rounded-lg border border-cyber-border/50 overflow-hidden flex items-center justify-center p-1">
+                            <img src="projection des graspes.png" class="w-full h-full object-contain"
+                                alt="Visualisation 3D de la projection des grasps">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 8: PLANIFICATION ET EXÉCUTION ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Planification et exécution"
+            data-title-en="Planning and Execution" data-duration="60">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full px-4">
+                <div class="lg:col-span-5 relative">
+                    <div
+                        class="bg-cyber-panel border border-cyber-border rounded-xl p-5 h-[24rem] flex flex-col justify-between relative overflow-hidden glowing-panel">
+                        <div
+                            class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(57,255,20,0.08),transparent)] pointer-events-none">
+                        </div>
+                        <div
+                            class="font-mono text-[12px] text-cyber-dim border-b border-cyber-border pb-2 flex justify-between">
+                            <span>OCTOMAP COLLISION SCENE</span>
+                            <span class="text-cyber-green"><i class="fa-solid fa-shield-halved"></i> PLANNING
+                                SAFE</span>
+                        </div>
+
+                        <!-- Grille Voxels (OctoMap) -->
+                        <div class="flex-1 flex items-center justify-center relative my-4 overflow-hidden">
+                            <img src="panda_bowl_1_crop.gif" class="w-full h-full object-contain rounded" alt="Exécution de la trajectoire sur le robot Panda" loop autoplay>
+                        </div>
+
+                        <div class="bg-cyber-bg p-2 rounded text-[12px] font-mono flex justify-between">
+                            <span>Nuage de points 3D intégré</span>
+                            <span class="text-cyber-green">Sécurité de Planification</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4 text-left">
+                    <div class="flex items-center space-x-2">
+                        <span
+                            class="font-mono text-xs text-cyber-orange bg-cyber-orange/10 px-2.5 py-1 rounded border border-cyber-orange/20">MOVEIT
+                            &amp; OCTOMAP</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
+                            <span class="lang-fr">Planification et exécution</span>
+                            <span class="lang-en">Planning and Execution</span>
+                        </h2>
+                    </div>
+
+                    <p class="text-cyber-dim text-sm leading-relaxed">
+                        <span class="lang-fr">Après sélection de la prise, MoveIt calcule la trajectoire optimale
+                            :</span>
+                        <span class="lang-en">Once the optimal grasp is selected, MoveIt computes the motion
+                            trajectory:</span>
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-cyber-panel/40 p-2.5 border border-cyber-border/40 rounded">
+                            <span class="text-cyber-accent font-bold block">1. Pré-saisie</span>
+                            <span class="text-[11px] text-cyber-dim">Position décalée en amont de 10 cm pour éviter de
+                                pousser l'objet.</span>
+                        </div>
+                        <div class="bg-cyber-panel/40 p-2.5 border border-cyber-border/40 rounded">
+                            <span class="text-cyber-accent font-bold block">2. Approche fine</span>
+                            <span class="text-[11px] text-cyber-dim">Mouvement cartésien court pour insérer les doigts
+                                de la pince.</span>
+                        </div>
+                        <div class="bg-cyber-panel/40 p-2.5 border border-cyber-border/40 rounded">
+                            <span class="text-cyber-accent font-bold block">3. Contrôle compliant</span>
+                            <span class="text-[11px] text-cyber-dim">Fermeture de la pince et saisie physique de
+                                l'objet.</span>
+                        </div>
+                        <div class="bg-cyber-panel/40 p-2.5 border border-cyber-border/40 rounded">
+                            <span class="text-cyber-accent font-bold block">4. Validation</span>
+                            <span class="text-[11px] text-cyber-dim">Mouvement vertical de levée pour confirmer la
+                                réussite.</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mt-2">
+                        <div class="p-2 bg-cyber-panel/60 rounded border border-cyber-border text-xs">
+                            <h4 class="text-cyber-text font-mono font-bold text-[11px]">Évitement d'obstacles avec
+                                OctoMap</h4>
+                            <p class="text-[11px] text-cyber-dim mt-0.5">Construction d'une grille d'occupation 3D
+                                dynamique à partir du flux caméra pour éviter les collisions.</p>
+                        </div>
+                        <div class="p-2 bg-cyber-panel/60 rounded border border-cyber-border text-xs">
+                            <h4 class="text-cyber-text font-mono font-bold text-[11px]">Intégration du modèle 3D</h4>
+                            <p class="text-[11px] text-cyber-dim mt-0.5">Le maillage 3D géométrique de l'objet est
+                                injecté dans MoveIt pour pallier les occlusions caméra.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 9: CONCLUSION ET PERSPECTIVES ================= -->
+        <div class="slide flex flex-col justify-center h-full" data-title="Conclusion et perspectives"
+            data-title-en="Conclusion &amp; Future Work" data-duration="60">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-7xl mx-auto w-full px-4">
+
+                <!-- BBoxes interconnectées avec animation de flux séquentiel (SANS FLÈCHES) -->
+                <div class="lg:col-span-6 relative flex flex-col justify-center space-y-4 h-[24rem]">
+                    <div class="absolute left-6 top-6 bottom-6 w-0.5 bg-cyber-border/80 z-0">
+                        <div
+                            class="absolute top-0 w-full h-12 bg-gradient-to-b from-transparent via-cyber-accent to-transparent animate-[laser-scan_3s_linear_infinite]">
+                        </div>
+                    </div>
+
+                    <div class="font-mono text-xs text-cyber-accent uppercase tracking-widest pl-8">
+                        <span class="lang-fr">PERSPECTIVES &amp; FUTUR</span>
+                        <span class="lang-en">FUTURE WORK</span>
+                    </div>
+
+                    <!-- Step 1: Reconstruction -->
+                    <div id="step-bbox-1"
+                        class="step-active z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-accent flex items-center space-x-4 transition-all duration-500">
+                        <div
+                            class="w-6 h-6 rounded-full bg-cyber-accent/20 border border-cyber-accent flex items-center justify-center font-mono text-xs text-cyber-accent font-bold">
+                            A</div>
+                        <div>
+                            <h4 class="font-bold text-xs text-cyber-text">
+                                <span class="lang-fr">Reconstruction 3D automatique</span>
+                                <span class="lang-en">Automatic 3D Reconstruction</span>
+                            </h4>
+                            <p class="text-[11px] text-cyber-dim">
+                                <span class="lang-fr">Génération dynamique du maillage 3D par balayage caméra.</span>
+                                <span class="lang-en">Dynamic 3D model generation using direct sensor sweeps.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Generation -->
+                    <div id="step-bbox-2"
+                        class="z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-border flex items-center space-x-4 transition-all duration-500">
+                        <div
+                            class="w-6 h-6 rounded-full bg-cyber-border flex items-center justify-center font-mono text-xs text-cyber-dim font-bold">
+                            B</div>
+                        <div>
+                            <h4 class="font-bold text-xs text-cyber-text">
+                                <span class="lang-fr">Génération des prises à la volée</span>
+                                <span class="lang-en">On-the-fly Grasp Generation</span>
+                            </h4>
+                            <p class="text-[11px] text-cyber-dim">
+                                <span class="lang-fr">Calcul des prises adaptées directement au modèle
+                                    reconstruit.</span>
+                                <span class="lang-en">Evaluating new grasps using the reconstructed model
+                                    directly.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Extension -->
+                    <div id="step-bbox-3"
+                        class="z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-border flex items-center space-x-4 transition-all duration-500">
+                        <div
+                            class="w-6 h-6 rounded-full bg-cyber-border flex items-center justify-center font-mono text-xs text-cyber-dim font-bold">
+                            C</div>
+                        <div>
+                            <h4 class="font-bold text-xs text-cyber-text">
+                                <span class="lang-fr">Saisie d’objets inconnus</span>
+                                <span class="lang-en">Unknown Object Grasping</span>
+                            </h4>
+                            <p class="text-[11px] text-cyber-dim">
+                                <span class="lang-fr">Saisie universelle dans des environnements ouverts sans modèle CAO
+                                    préalable.</span>
+                                <span class="lang-en">Universal deployment in open-world settings without CAD
+                                    objects.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Synthèse -->
+                <div
+                    class="lg:col-span-6 bg-cyber-panel p-5 rounded-2xl border border-cyber-border h-[24rem] flex flex-col justify-between relative overflow-hidden">
+                    <div
+                        class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,242,255,0.06),transparent)] pointer-events-none">
+                    </div>
+                    <div
+                        class="font-mono text-[12px] text-cyber-dim border-b border-cyber-border pb-2 flex justify-between">
+                        <span>SYNTHÈSE &amp; PERSPECTIVES</span>
+                        <span class="text-cyber-accent font-bold"><i class="fa-solid fa-flag"></i> CONCLUSION</span>
+                    </div>
+
+                    <div class="space-y-3 my-auto text-left">
+                        <h3 class="text-base font-extrabold text-cyber-text">
+                            <span class="lang-fr">De la simulation au robot réel</span>
+                            <span class="lang-en">From Simulation to Real Robot</span>
+                        </h3>
+                        <p class="text-[11px] text-cyber-dim leading-relaxed mb-2">
+                            <span class="lang-fr">Une architecture ROS modulaire reliant la simulation à l’exécution
+                                réelle pour déployer des saisies diverses et robustes.</span>
+                            <span class="lang-en">An interconnected, modular ROS loop linking simulation to physical
+                                execution for diverse, robust grasps.</span>
+                        </p>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-[10px] font-mono">
+                            <div class="p-2 bg-cyber-bg border border-cyber-border rounded">
+                                <span class="text-cyber-accent font-bold uppercase">Grasp QD</span>
+                            </div>
+                            <div class="p-2 bg-cyber-bg border border-cyber-border rounded">
+                                <span class="text-cyber-accent font-bold uppercase">SAM-6D</span>
+                            </div>
+                            <div class="p-2 bg-cyber-bg border border-cyber-border rounded">
+                                <span class="text-cyber-accent font-bold uppercase">MoveIt</span>
+                            </div>
+                            <div class="p-2 bg-cyber-bg border border-cyber-green/50 rounded bg-cyber-green/5">
+                                <span class="text-cyber-green font-bold uppercase text-white">Franka</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-cyber-accent/10 border border-cyber-accent/30 p-2.5 rounded text-[13px] font-mono text-center text-cyber-accent">
+                        <span class="lang-fr">Merci pour votre attention. Place aux questions.</span>
+                        <span class="lang-en">Thank you for your attention. Open for questions.</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full flex flex-col space-y-4 z-50">
+        <!-- Rétractable Speech Notes de l'Orateur -->
+        <div id="speech-panel"
+            class="bg-cyber-panel border border-cyber-border rounded-xl p-4 transition-all duration-300 max-h-0 opacity-0 overflow-hidden relative text-left">
+            <div
+                class="flex items-center justify-between text-xs font-mono text-cyber-accent border-b border-cyber-border pb-2 mb-2">
+                <span><i class="fa-solid fa-microphone-lines mr-1 animate-pulse"></i>
+                    <span class="lang-fr">SCRIPT DE PRÉSENTATION ORALE (SPEECH)</span>
+                    <span class="lang-en">SPEAKER SPEECH NOTES</span>
+                </span>
+                <span class="text-[12px] text-cyber-dim font-normal">Touche [N] pour masquer // Press [N] to hide</span>
+            </div>
+            <div id="speech-content"
+                class="text-sm text-cyber-text leading-relaxed font-sans max-h-32 overflow-y-auto pr-2 flex flex-col space-y-2 whitespace-pre-wrap">
+                <!-- Rempli dynamiquement en JS -->
+            </div>
+        </div>
+
+        <!-- Boutons de Navigation -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <button onclick="prevSlide()"
+                    class="bg-cyber-panel hover:bg-cyber-border border border-cyber-border px-3 py-2 rounded text-xs font-mono transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> <span class="lang-fr">Précédent</span><span
+                        class="lang-en">Previous</span>
+                </button>
+                <button onclick="nextSlide()"
+                    class="bg-cyber-panel hover:bg-cyber-border border border-cyber-border px-3 py-2 rounded text-xs font-mono transition-all">
+                    <span class="lang-fr">Suivant</span><span class="lang-en">Next</span> <i
+                        class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="text-center font-mono text-xs text-cyber-dim hidden md:block">
+                <span>Slide : </span><span id="slide-index" class="text-cyber-text font-bold">1</span> / <span
+                    id="slide-total" class="text-cyber-dim">9</span>
+                <span class="mx-2">|</span>
+                <span class="lang-fr">Titre : </span><span class="lang-en">Title: </span><span id="slide-category"
+                    class="text-cyber-accent">Titre et contexte</span>
+            </div>
+
+            <div class="font-mono text-[12px] text-cyber-dim flex items-center space-x-2">
+                <span class="bg-cyber-panel border border-cyber-border px-1.5 py-0.5 rounded">←</span>
+                <span class="bg-cyber-panel border border-cyber-border px-1.5 py-0.5 rounded">→</span>
+                <span>
+                    <span class="lang-fr">Navigation Clavier</span><span class="lang-en">Keyboard Nav</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox de plein écran -->
+    <div id="image-modal"
+        class="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm"
+        onclick="closeImageModal()">
+        <img id="modal-image" src=""
+            class="max-w-[95%] max-h-[95%] object-contain rounded-lg shadow-[0_0_50px_rgba(0,242,255,0.15)] transform scale-95 transition-transform duration-300"
+            alt="Fullscreen">
+        <div
+            class="absolute top-6 right-8 text-cyber-text font-mono text-xs bg-cyber-panel/50 px-3 py-1.5 rounded border border-cyber-border/50">
+            <kbd class="font-bold text-cyber-accent">ÉCHAP</kbd> POUR FERMER
+        </div>
+    </div>
+
+    <script>
+        // Scripts orateurs multilingues pour les 8 diapos de la présentation
+        const speechScripts = {
+            fr: {
+                1: "Bonjour à tous. Je suis Mohamed Amine Marnissi chercheur de l'equipe ACIMOV à l'ISIR. Aujourd'hui, je vais vous présenter notre travail sur une architecture ROS pour le déploiement de saisies diverses.",
+                2: "La contribution principale de notre approche est de faire le lien entre la génération de prises en simulation et leur exécution réelle. Concrètement, nous proposons une architecture ROS qui estime la pose de l’objet, transforme les prises dans le repère du robot, vérifie les collisions, puis exécute la trajectoire sur le Franka.",
+                3: "Pour répondre à ces difficultés, nous proposons une architecture ROS modulaire organisée en six blocs. Le premier bloc est la génération. Les prises sont générées hors-ligne avec QDGrasp-6DoF à partir du modèle 3D de l’objet. Ensuite, pendant l’exécution réelle, le robot passe à la perception. La caméra RGB-D fournit les images et les nuages de points de la scène. À partir de ces données, le module suivant estime la pose 6D de l’objet, c’est-à-dire sa position et son orientation. Une fois cette pose connue, on peut faire la transformation : les prises générées dans le repère de l’objet sont projetées dans le repère global du robot. Ensuite, le module de planification choisit une prise réalisable et calcule une trajectoire sans collision. Enfin, le bloc exécution envoie la trajectoire au bras Franka pour réaliser la saisie. L’idée importante ici est que chaque bloc est indépendant. ROS permet de connecter ces modules dans une même chaîne, tout en gardant la possibilité de remplacer ou améliorer chaque partie séparément.",
+                4: "Cette première étape se fait hors-ligne, avant l’exécution sur le robot. À partir du modèle 3D de l’objet, nous utilisons QDGrasp-6DoF pour générer plusieurs prises possibles autour de l’objet. L’objectif n’est pas de trouver une seule prise optimale, mais de construire une archive de prises différentes. Chaque prise est définie par une pose 6D dans le repère local de l’objet. Elle est aussi associée à un score de robustesse, qui indique à quel point cette prise est fiable en simulation. À la fin de cette phase, toutes les prises sont sauvegardées dans un fichier YAML. Ce fichier sera ensuite utilisé pendant l’exécution réelle pour choisir une prise adaptée à la position actuelle de l’objet.",
+                5: "Après la génération hors-ligne des prises, on passe maintenant à la phase réelle : il faut localiser l’objet dans la scène. Pour cela, le robot utilise une caméra RGB-D fixée sur son effecteur. Cette caméra fournit à la fois une image couleur et une information de profondeur, donc un nuage de points de la scène. Ensuite, nous utilisons SAM-6D. La première étape consiste à segmenter l’objet cible dans l’image. C’est le rôle du module ISM, pour Instance Segmentation Model. Une fois l’objet isolé, le module PEM, pour Pose Estimation Model, estime sa pose 6D en comparant l’observation 3D avec le modèle 3D de l’objet. La sortie de cette étape est la pose de l’objet par rapport à la caméra. Cette pose est essentielle, parce qu’elle permet ensuite de replacer les prises générées hors-ligne dans la scène réelle.",
+                6: "Une fois la pose de l’objet connue, on peut transformer les prises dans le repère du robot. À partir de là, elles deviennent exploitables dans la scène réelle. On les classe ensuite selon leur robustesse, mais aussi selon leur accessibilité.",
+                7: "Après la sélection de la prise, le robot planifie son mouvement. Il rejoint d’abord une position de pré-saisie, située un peu avant l’objet. Cette étape est planifiée avec MoveIt. Ensuite, l’approche finale se fait par mouvement cartésien, de manière plus contrôlée. Une fois la pince fermée, l’effecteur remonte pour vérifier que la saisie est bien réussie. On utilise aussi OctoMap ainsi que le modèle 3D de l'objet pour fiabiliser la planification.",
+                8: "Pour conclure, ce travail propose une architecture ROS qui relie des prises générées en simulation à leur exécution sur robot réel. L’idée clé est qu’une prise n’a de valeur que si l’on sait localiser l’objet, transformer la prise dans le bon repère, puis valider son exécution par la planification. La suite de ce travail est d’aller vers des objets inconnus, en reconstruisant d’abord leur modèle avant de générer les prises."
+            },
+            en: {
+                1: "Hello everyone. I am Mohamed Amine Marnissi, researcher in the ACIMOV team at ISIR. Today, I will present our work on a ROS architecture for the deployment of diverse grasps.",
+                2: "This work proposes a ROS architecture that links grasps generated in simulation to their execution on a real robot. The key idea is that a grasp only has value if we know how to localize the object, transform the grasp into the correct frame, and validate its execution through planning.",
+                3: "The main contribution of this work is a modular ROS architecture that connects all these steps. The goal is not to propose an isolated module, but a complete chain that allows passing from offline-learned grasps to an actual execution on the robot. ROS serves here as an integration framework between different modules.",
+                4: "The first step is done offline. From the 3D mesh of the object, we generate a set of grasps with QDGrasp-6dof. The benefit is to obtain diverse grasps, rather than just a single solution. Each grasp also receives a robustness score. This allows us to prioritize reliable grasps at deployment time.",
+                5: "The second step consists of localizing the real object. For this, we use a RealSense camera mounted on the robot's end-effector. We acquire an image and a point cloud, then segment the target object. From the 3D model of the object, we estimate its 6D pose. This step is essential because without the object's pose, we cannot correctly reuse the grasps generated offline.",
+                6: "Once the object's pose is known, we can transform the grasps into the robot's frame. From there, they become usable in the real scene. We then rank them according to their robustness, but also according to their reachability. The idea is simple: a grasp that is good in theory is only useful if the robot can actually reach it.",
+                7: "After selecting the grasp, the robot plans its movement. It first reaches a pre-grasp pose, located slightly before the object. This step is planned using MoveIt. Then, the final approach is done via Cartesian motion, in a more controlled manner. Once the gripper is closed, the end-effector lifts back up to verify that the grasp is successful. We also load OctoMap and the 3D model of the object to prevent collision planning issues.",
+                8: "To conclude, this work proposes a ROS architecture that links grasps generated in simulation to their execution on a real robot. The key idea is that a grasp only has value if we know how to localize the object, transform the grasp into the correct frame, and validate its execution through planning. The next step of this work is to move towards unknown objects, by first reconstructing their model before generating the grasps."
+            }
+        };
+
+        let currentSlide = 0;
+        let currentLang = 'fr'; // fr ou en
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const slideIndexDisplay = document.getElementById('slide-index');
+        const slideTotalDisplay = document.getElementById('slide-total');
+        const slideCategoryDisplay = document.getElementById('slide-category');
+        const speechPanel = document.getElementById('speech-panel');
+        const speechContent = document.getElementById('speech-content');
+        const notesBtnText = document.getElementById('notes-btn-text');
+
+        slideTotalDisplay.innerText = slides.length;
+
+        // Gestion de la langue globale
+        function toggleLanguage() {
+            currentLang = (currentLang === 'fr') ? 'en' : 'fr';
+            document.documentElement.className = currentLang === 'fr' ? 'lang-fr dark' : 'lang-en dark';
+
+            // Si en mode light, maintenir la classe light
+            if (document.body.classList.contains('light')) {
+                document.documentElement.className += ' light';
+            }
+
+            document.getElementById('lang-btn-text').innerText = currentLang === 'fr' ? 'EN' : 'FR';
+            updatePresentation();
+        }
+
+        // Gestion du Thème Light / Dark
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('light');
+            if (body.classList.contains('light')) {
+                document.documentElement.classList.add('light');
+            } else {
+                document.documentElement.classList.remove('light');
+            }
+        }
+
+        // Mise à jour de l'affichage global
+        function updatePresentation() {
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('active', idx === currentSlide);
+            });
+
+            // Barre de progression
+            const percent = Math.round((currentSlide / (slides.length - 1)) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressPercent.innerText = `${percent}%`;
+
+            // Numérotations & Catégories multilingues
+            slideIndexDisplay.innerText = currentSlide + 1;
+            const currentTitle = slides[currentSlide].getAttribute(currentLang === 'fr' ? 'data-title' : 'data-title-en');
+            slideCategoryDisplay.innerText = currentTitle;
+
+            // Remplir la note d'orateur correspondante
+            speechContent.innerText = speechScripts[currentLang][currentSlide + 1] || "Pas de script disponible.";
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updatePresentation();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updatePresentation();
+            }
+        }
+
+        // Rétracter / Déployer les notes de l'orateur
+        let notesVisible = false;
+        function toggleNotes() {
+            notesVisible = !notesVisible;
+            if (notesVisible) {
+                speechPanel.classList.remove('max-h-0', 'opacity-0');
+                speechPanel.classList.add('max-h-48', 'opacity-100');
+                notesBtnText.innerText = currentLang === 'fr' ? "MASQUER [N]" : "HIDE [N]";
+            } else {
+                speechPanel.classList.remove('max-h-48', 'opacity-100');
+                speechPanel.classList.add('max-h-0', 'opacity-0');
+                notesBtnText.innerText = currentLang === 'fr' ? "NOTES [N]" : "NOTES [N]";
+            }
+        }
+
+        // Gestion de la modale d'image
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        let isModalOpen = false;
+
+        function openImageModal(src) {
+            modalImage.src = src;
+            imageModal.classList.remove('opacity-0', 'pointer-events-none');
+            modalImage.classList.remove('scale-95');
+            isModalOpen = true;
+        }
+
+        function closeImageModal() {
+            imageModal.classList.add('opacity-0', 'pointer-events-none');
+            modalImage.classList.add('scale-95');
+            isModalOpen = false;
+        }
+
+        // Ecouteurs Clavier
+        document.addEventListener('keydown', (e) => {
+            if (isModalOpen) {
+                if (e.key === 'Escape') closeImageModal();
+                return;
+            }
+
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key.toLowerCase() === 'n') {
+                toggleNotes();
+            }
+        });
+
+        // Minuteur de présentation (Cible de 10 minutes)
+        let secondsElapsed = 0;
+        setInterval(() => {
+            secondsElapsed++;
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            document.getElementById('time-spent').innerText = `${mins}:${secs}`;
+        }, 1000);
+
+        // Animation séquentielle interactive pour la Slide 9 (Changement actif des BBoxes connectées)
+        let activeBBoxStep = 1;
+        setInterval(() => {
+            // S'applique uniquement si la diapositive active est la 9 (index 8)
+            if (currentSlide === 8) {
+                // Reset styles
+                document.getElementById('step-bbox-1').className = "z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-border flex items-center space-x-4 transition-all duration-500";
+                document.getElementById('step-bbox-2').className = "z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-border flex items-center space-x-4 transition-all duration-500";
+                document.getElementById('step-bbox-3').className = "z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-border flex items-center space-x-4 transition-all duration-500";
+
+                // Set active class
+                activeBBoxStep = (activeBBoxStep % 3) + 1;
+                const activeBox = document.getElementById(`step-bbox-${activeBBoxStep}`);
+                activeBox.className = "z-10 bg-cyber-panel p-3 rounded-xl border border-cyber-accent flex items-center space-x-4 transition-all duration-500 step-active";
+            }
+        }, 3000);
+
+        // Initialisation de la présentation
+        function initPresentation() {
+            document.documentElement.className = 'lang-fr dark';
+            updatePresentation();
+
+            // Rendre toutes les images cliquables pour le plein écran
+            document.querySelectorAll('img').forEach(img => {
+                if (img.id === 'modal-image') return;
+                img.classList.add('cursor-pointer');
+                img.title = 'Cliquez pour voir en plein écran // Click to fullscreen';
+                img.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openImageModal(img.src);
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPresentation);
+        } else {
+            initPresentation();
+        }
+    </script>
+</body>
+
+</html>
