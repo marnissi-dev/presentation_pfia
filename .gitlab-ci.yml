@@ -1,9 +1,15 @@
+image: alpine:latest
+
 pages:
   stage: deploy
   script:
-    - mkdir .public
-    - cp -r * .public/
-    - mv .public public
+    - mkdir -p public
+    - cp index.html public/
+    - cp index2.html public/
+    - cp *.gif public/ 2>/dev/null || true
+    - cp *.png public/ 2>/dev/null || true
+    - cp Design.md public/ 2>/dev/null || true
+    - cp "projection des graspes.png" public/ 2>/dev/null || true
   artifacts:
     paths:
       - public
