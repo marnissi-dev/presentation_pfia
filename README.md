@@ -10,10 +10,6 @@ If you want to generate a similar presentation template for your own projects, p
 - JavaScript logic for slide transitions, timers, and modals
 - Instructions on how to adapt the presentation for your needs
 
-## 🔒 Confidentiality Note
-Please note that in this public version of the presentation, sensitive and confidential project names have been anonymized:
-- `SAM-6D` has been replaced with the fake name **`Vision-System-X`**
-- `QDGrasp` has been replaced with the fake name **`Grasp-Algo-Y`**
 
 ## 💻 Running Locally
 You don't need any complex build tools to view this presentation.
