@@ -335,11 +335,11 @@
                         <div class="grid grid-cols-3 gap-2 text-center font-mono">
                             <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
                                 <span class="text-[10px] text-cyber-dim block">SIMULATION</span>
-                                <span class="text-[11px] text-cyber-accent font-bold">QDGrasp</span>
+                                <span class="text-[11px] text-cyber-accent font-bold">Grasp-Algo-Y</span>
                             </div>
                             <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
                                 <span class="text-[10px] text-cyber-dim block">PERCEPTION</span>
-                                <span class="text-[11px] text-cyber-accent font-bold">SAM-6D</span>
+                                <span class="text-[11px] text-cyber-accent font-bold">Vision-System-X</span>
                             </div>
                             <div class="p-1 bg-cyber-bg rounded border border-cyber-border/40">
                                 <span class="text-[10px] text-cyber-dim block">EXECUTION</span>
@@ -362,7 +362,7 @@
                     </div>
 
                     <div class="flex-1 flex items-center justify-center relative py-2 overflow-hidden">
-                        <img src="qd_grasp_franka_mug_scs_crop.gif"
+                        <img src="grasp_algo_y_franka_mug_scs_crop.gif"
                             class="w-full h-full object-contain rounded-lg border border-cyber-border/50"
                             alt="Exécution réelle du robot sur une tasse">
                     </div>
@@ -541,7 +541,7 @@
                             <span class="font-mono text-[10px] text-cyber-accent uppercase tracking-wider block mb-1">01
                                 / GEN</span>
                             <h3 class="font-bold text-xs text-cyber-text">Génération</h3>
-                            <p class="text-[11px] text-cyber-dim mt-2">Prises diverses générées hors-ligne via QDGrasp.
+                            <p class="text-[11px] text-cyber-dim mt-2">Prises diverses générées hors-ligne via Grasp-Algo-Y.
                             </p>
                         </div>
                     </div>
@@ -571,7 +571,7 @@
                             <span class="font-mono text-[10px] text-indigo-300 uppercase tracking-wider block mb-1">03 /
                                 POSE</span>
                             <h3 class="font-bold text-xs text-cyber-text">Estimation 6D</h3>
-                            <p class="text-[11px] text-cyber-dim mt-2">Localisation zero-shot de l'objet via SAM-6D.</p>
+                            <p class="text-[11px] text-cyber-dim mt-2">Localisation zero-shot de l'objet via Vision-System-X.</p>
                         </div>
                     </div>
 
@@ -629,8 +629,8 @@
             <div class="max-w-7xl mx-auto w-full px-4 space-y-4">
                 <div class="text-center space-y-1">
                     <span class="font-mono text-xs text-cyber-accent uppercase tracking-widest">
-                        <span class="lang-fr">QDGrasp-6dof</span>
-                        <span class="lang-en">QDGrasp-6dof Pipeline</span>
+                        <span class="lang-fr">Grasp-Algo-Y-6dof</span>
+                        <span class="lang-en">Grasp-Algo-Y-6dof Pipeline</span>
                     </span>
                     <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
                         <span class="lang-fr">Génération des prises hors-ligne</span>
@@ -678,12 +678,12 @@
                         </div>
                     </div>
 
-                    <!-- Gifs de QDGrasp -->
+                    <!-- Gifs de Grasp-Algo-Y -->
                     <div
                         class="lg:col-span-6 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between min-h-[24rem]">
                         <div
                             class="font-mono text-[12px] text-cyber-dim uppercase border-b border-cyber-border pb-2 mb-3 flex justify-between">
-                            <span>QDGrasp Output Archives</span>
+                            <span>Grasp-Algo-Y Output Archives</span>
                             <span class="text-cyber-accent"><i class="fa-solid fa-chart-line"></i> SAMPLING &amp;
                                 ARCHIVES</span>
                         </div>
@@ -725,7 +725,7 @@
                 <div class="lg:col-span-6 space-y-5 text-left">
                     <div class="flex items-center space-x-2">
                         <span
-                            class="font-mono text-xs text-cyber-accent bg-cyber-accent/10 px-2.5 py-1 rounded border border-cyber-accent/20">SAM-6D
+                            class="font-mono text-xs text-cyber-accent bg-cyber-accent/10 px-2.5 py-1 rounded border border-cyber-accent/20">Vision-System-X
                             PIPELINE</span>
                         <h2 class="text-2xl md:text-3xl font-bold text-cyber-text">
                             <span class="lang-fr">Perception et estimation de pose</span>
@@ -779,7 +779,7 @@
                     class="lg:col-span-6 bg-cyber-panel p-4 rounded-2xl border border-cyber-border flex flex-col justify-between min-h-[22rem]">
                     <div
                         class="font-mono text-[12px] text-cyber-dim border-b border-cyber-border pb-2 mb-3 flex justify-between">
-                        <span>SAM-6D Pose Estimation Loop</span>
+                        <span>Vision-System-X Pose Estimation Loop</span>
                         <span class="text-cyber-accent font-bold"><i class="fa-solid fa-crosshairs"></i> ACTIVE
                             VIEW</span>
                     </div>
@@ -789,8 +789,8 @@
                         <!-- Grande image principale (GIF) -->
                         <div
                             class="col-span-7 bg-cyber-bg rounded-lg border border-cyber-border/40 overflow-hidden flex items-center justify-center p-1">
-                            <img src="sam6d_loop.gif" class="w-full h-full object-contain rounded"
-                                alt="SAM-6D Pipeline Execution">
+                            <img src="vision_system_x_loop.gif" class="w-full h-full object-contain rounded"
+                                alt="Vision-System-X Pipeline Execution">
                         </div>
                         <!-- Miniatures empilées -->
                         <div class="col-span-5 flex flex-col justify-between space-y-1.5">
@@ -854,10 +854,10 @@
                                 <div><strong class="text-cyber-text text-white">TF
                                         Robot-Caméra</strong><br>T_robot_camera<br>Calibration main-à-l'œil</div>
                                 <div class="border-l border-cyber-border pl-2"><strong
-                                        class="text-cyber-text text-white">SAM-6D</strong><br>T_camera_object<br>Pose de
+                                        class="text-cyber-text text-white">Vision-System-X</strong><br>T_camera_object<br>Pose de
                                     l'objet calculée</div>
                                 <div class="border-l border-cyber-border pl-2"><strong
-                                        class="text-cyber-text text-white">QDGrasp</strong><br>T_object_grasp<br>Prise
+                                        class="text-cyber-text text-white">Grasp-Algo-Y</strong><br>T_object_grasp<br>Prise
                                     locale de l'archive</div>
                             </div>
                             <div class="border-t border-cyber-border/40 pt-2 text-center">
@@ -1092,7 +1092,7 @@
                                 <span class="text-cyber-accent font-bold uppercase">Grasp QD</span>
                             </div>
                             <div class="p-2 bg-cyber-bg border border-cyber-border rounded">
-                                <span class="text-cyber-accent font-bold uppercase">SAM-6D</span>
+                                <span class="text-cyber-accent font-bold uppercase">Vision-System-X</span>
                             </div>
                             <div class="p-2 bg-cyber-bg border border-cyber-border rounded">
                                 <span class="text-cyber-accent font-bold uppercase">MoveIt</span>
@@ -1185,9 +1185,9 @@
             fr: {
                 1: "Bonjour à tous. Je suis Mohamed Amine Marnissi chercheur de l'equipe ACIMOV à l'ISIR. Aujourd'hui, je vais vous présenter notre travail sur une architecture ROS pour le déploiement de saisies diverses.",
                 2: "La contribution principale de notre approche est de faire le lien entre la génération de prises en simulation et leur exécution réelle. Concrètement, nous proposons une architecture ROS qui estime la pose de l’objet, transforme les prises dans le repère du robot, vérifie les collisions, puis exécute la trajectoire sur le Franka.",
-                3: "Pour répondre à ces difficultés, nous proposons une architecture ROS modulaire organisée en six blocs. Le premier bloc est la génération. Les prises sont générées hors-ligne avec QDGrasp-6DoF à partir du modèle 3D de l’objet. Ensuite, pendant l’exécution réelle, le robot passe à la perception. La caméra RGB-D fournit les images et les nuages de points de la scène. À partir de ces données, le module suivant estime la pose 6D de l’objet, c’est-à-dire sa position et son orientation. Une fois cette pose connue, on peut faire la transformation : les prises générées dans le repère de l’objet sont projetées dans le repère global du robot. Ensuite, le module de planification choisit une prise réalisable et calcule une trajectoire sans collision. Enfin, le bloc exécution envoie la trajectoire au bras Franka pour réaliser la saisie. L’idée importante ici est que chaque bloc est indépendant. ROS permet de connecter ces modules dans une même chaîne, tout en gardant la possibilité de remplacer ou améliorer chaque partie séparément.",
-                4: "Cette première étape se fait hors-ligne, avant l’exécution sur le robot. À partir du modèle 3D de l’objet, nous utilisons QDGrasp-6DoF pour générer plusieurs prises possibles autour de l’objet. L’objectif n’est pas de trouver une seule prise optimale, mais de construire une archive de prises différentes. Chaque prise est définie par une pose 6D dans le repère local de l’objet. Elle est aussi associée à un score de robustesse, qui indique à quel point cette prise est fiable en simulation. À la fin de cette phase, toutes les prises sont sauvegardées dans un fichier YAML. Ce fichier sera ensuite utilisé pendant l’exécution réelle pour choisir une prise adaptée à la position actuelle de l’objet.",
-                5: "Après la génération hors-ligne des prises, on passe maintenant à la phase réelle : il faut localiser l’objet dans la scène. Pour cela, le robot utilise une caméra RGB-D fixée sur son effecteur. Cette caméra fournit à la fois une image couleur et une information de profondeur, donc un nuage de points de la scène. Ensuite, nous utilisons SAM-6D. La première étape consiste à segmenter l’objet cible dans l’image. C’est le rôle du module ISM, pour Instance Segmentation Model. Une fois l’objet isolé, le module PEM, pour Pose Estimation Model, estime sa pose 6D en comparant l’observation 3D avec le modèle 3D de l’objet. La sortie de cette étape est la pose de l’objet par rapport à la caméra. Cette pose est essentielle, parce qu’elle permet ensuite de replacer les prises générées hors-ligne dans la scène réelle.",
+                3: "Pour répondre à ces difficultés, nous proposons une architecture ROS modulaire organisée en six blocs. Le premier bloc est la génération. Les prises sont générées hors-ligne avec Grasp-Algo-Y-6DoF à partir du modèle 3D de l’objet. Ensuite, pendant l’exécution réelle, le robot passe à la perception. La caméra RGB-D fournit les images et les nuages de points de la scène. À partir de ces données, le module suivant estime la pose 6D de l’objet, c’est-à-dire sa position et son orientation. Une fois cette pose connue, on peut faire la transformation : les prises générées dans le repère de l’objet sont projetées dans le repère global du robot. Ensuite, le module de planification choisit une prise réalisable et calcule une trajectoire sans collision. Enfin, le bloc exécution envoie la trajectoire au bras Franka pour réaliser la saisie. L’idée importante ici est que chaque bloc est indépendant. ROS permet de connecter ces modules dans une même chaîne, tout en gardant la possibilité de remplacer ou améliorer chaque partie séparément.",
+                4: "Cette première étape se fait hors-ligne, avant l’exécution sur le robot. À partir du modèle 3D de l’objet, nous utilisons Grasp-Algo-Y-6DoF pour générer plusieurs prises possibles autour de l’objet. L’objectif n’est pas de trouver une seule prise optimale, mais de construire une archive de prises différentes. Chaque prise est définie par une pose 6D dans le repère local de l’objet. Elle est aussi associée à un score de robustesse, qui indique à quel point cette prise est fiable en simulation. À la fin de cette phase, toutes les prises sont sauvegardées dans un fichier YAML. Ce fichier sera ensuite utilisé pendant l’exécution réelle pour choisir une prise adaptée à la position actuelle de l’objet.",
+                5: "Après la génération hors-ligne des prises, on passe maintenant à la phase réelle : il faut localiser l’objet dans la scène. Pour cela, le robot utilise une caméra RGB-D fixée sur son effecteur. Cette caméra fournit à la fois une image couleur et une information de profondeur, donc un nuage de points de la scène. Ensuite, nous utilisons Vision-System-X. La première étape consiste à segmenter l’objet cible dans l’image. C’est le rôle du module ISM, pour Instance Segmentation Model. Une fois l’objet isolé, le module PEM, pour Pose Estimation Model, estime sa pose 6D en comparant l’observation 3D avec le modèle 3D de l’objet. La sortie de cette étape est la pose de l’objet par rapport à la caméra. Cette pose est essentielle, parce qu’elle permet ensuite de replacer les prises générées hors-ligne dans la scène réelle.",
                 6: "Une fois la pose de l’objet connue, on peut transformer les prises dans le repère du robot. À partir de là, elles deviennent exploitables dans la scène réelle. On les classe ensuite selon leur robustesse, mais aussi selon leur accessibilité.",
                 7: "Après la sélection de la prise, le robot planifie son mouvement. Il rejoint d’abord une position de pré-saisie, située un peu avant l’objet. Cette étape est planifiée avec MoveIt. Ensuite, l’approche finale se fait par mouvement cartésien, de manière plus contrôlée. Une fois la pince fermée, l’effecteur remonte pour vérifier que la saisie est bien réussie. On utilise aussi OctoMap ainsi que le modèle 3D de l'objet pour fiabiliser la planification.",
                 8: "Pour conclure, ce travail propose une architecture ROS qui relie des prises générées en simulation à leur exécution sur robot réel. L’idée clé est qu’une prise n’a de valeur que si l’on sait localiser l’objet, transformer la prise dans le bon repère, puis valider son exécution par la planification. La suite de ce travail est d’aller vers des objets inconnus, en reconstruisant d’abord leur modèle avant de générer les prises."
@@ -1196,7 +1196,7 @@
                 1: "Hello everyone. I am Mohamed Amine Marnissi, researcher in the ACIMOV team at ISIR. Today, I will present our work on a ROS architecture for the deployment of diverse grasps.",
                 2: "This work proposes a ROS architecture that links grasps generated in simulation to their execution on a real robot. The key idea is that a grasp only has value if we know how to localize the object, transform the grasp into the correct frame, and validate its execution through planning.",
                 3: "The main contribution of this work is a modular ROS architecture that connects all these steps. The goal is not to propose an isolated module, but a complete chain that allows passing from offline-learned grasps to an actual execution on the robot. ROS serves here as an integration framework between different modules.",
-                4: "The first step is done offline. From the 3D mesh of the object, we generate a set of grasps with QDGrasp-6dof. The benefit is to obtain diverse grasps, rather than just a single solution. Each grasp also receives a robustness score. This allows us to prioritize reliable grasps at deployment time.",
+                4: "The first step is done offline. From the 3D mesh of the object, we generate a set of grasps with Grasp-Algo-Y-6dof. The benefit is to obtain diverse grasps, rather than just a single solution. Each grasp also receives a robustness score. This allows us to prioritize reliable grasps at deployment time.",
                 5: "The second step consists of localizing the real object. For this, we use a RealSense camera mounted on the robot's end-effector. We acquire an image and a point cloud, then segment the target object. From the 3D model of the object, we estimate its 6D pose. This step is essential because without the object's pose, we cannot correctly reuse the grasps generated offline.",
                 6: "Once the object's pose is known, we can transform the grasps into the robot's frame. From there, they become usable in the real scene. We then rank them according to their robustness, but also according to their reachability. The idea is simple: a grasp that is good in theory is only useful if the robot can actually reach it.",
                 7: "After selecting the grasp, the robot plans its movement. It first reaches a pre-grasp pose, located slightly before the object. This step is planned using MoveIt. Then, the final approach is done via Cartesian motion, in a more controlled manner. Once the gripper is closed, the end-effector lifts back up to verify that the grasp is successful. We also load OctoMap and the 3D model of the object to prevent collision planning issues.",

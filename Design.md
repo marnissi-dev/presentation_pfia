@@ -155,8 +155,8 @@ Les slides sont superposées (`position: absolute`) et transitionnent par opacit
 
 ### Slide 1 — Titre
 - **Layout** : 2 colonnes (7/12 texte + 5/12 GIF robot)
-- **Contenu gauche** : badge PFIA, H1, auteurs, tags pipeline (QDGrasp / SAM-6D / Franka)
-- **Contenu droit** : `qd_grasp_franka_mug_scs_crop.gif` dans un panneau avec statut RUNNING
+- **Contenu gauche** : badge PFIA, H1, auteurs, tags pipeline (Grasp-Algo-Y / Vision-System-X / Franka)
+- **Contenu droit** : `grasp_algo_y_franka_mug_scs_crop.gif` dans un panneau avec statut RUNNING
 
 ### Slide 2 — Problématique
 - **Layout** : 2 colonnes (7/12 + 5/12)
@@ -174,7 +174,7 @@ Les slides sont superposées (`position: absolute`) et transitionnent par opacit
 
 ### Slide 5 — Perception et Pose
 - **Layout** : 2 colonnes (6/12 + 6/12)
-- **Contenu gauche** : pipeline SAM-6D en 3 étapes (RGBD, ISM, PEM)
+- **Contenu gauche** : pipeline Vision-System-X en 3 étapes (RGBD, ISM, PEM)
 - **Contenu droit** : grille 12 colonnes — GIF principal + 3 miniatures (ISM, PEM, traitement)
 
 ### Slide 6 — Transformation et Sélection
@@ -309,10 +309,10 @@ La lightbox (`#image-modal`) est un overlay `fixed inset-0` avec `backdrop-blur-
 
 | Fichier                          | Slide | Type  | Description                          |
 |----------------------------------|-------|-------|--------------------------------------|
-| `qd_grasp_franka_mug_scs_crop.gif` | 1     | GIF   | Bras Franka saisissant une tasse     |
-| `heatmap-.gif`                   | 4     | GIF   | Heatmap d'approche QDGrasp           |
+| `grasp_algo_y_franka_mug_scs_crop.gif` | 1     | GIF   | Bras Franka saisissant une tasse     |
+| `heatmap-.gif`                   | 4     | GIF   | Heatmap d'approche Grasp-Algo-Y           |
 | `multi_grasp-.gif`               | 4     | GIF   | Archive de saisies diverses          |
-| `sam6d_loop.gif`                 | 5     | GIF   | Boucle d'estimation de pose SAM-6D   |
+| `vision_system_x_loop.gif`                 | 5     | GIF   | Boucle d'estimation de pose Vision-System-X   |
 | `vis_ism.png`                    | 5     | Image | Segmentation ISM                     |
 | `vis_pem.png`                    | 5     | Image | Estimation de pose PEM               |
 | `image_proces.png`               | 5     | Image | Pipeline de traitement image         |
